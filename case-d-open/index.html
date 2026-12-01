@@ -1043,7 +1043,7 @@ let GAME_CFG_BASE=(()=>{ try{ const all=JSON.parse(localStorage.getItem(CFG_ONLI
 const CFG_DRAFTMODE=(()=>{ try{ return sessionStorage.getItem('phd_lee_usedraft')==='1'; }catch(e){ return false; } })();
 let GAME_CFG=(()=>{ try{ if(CFG_DRAFTMODE){ const dr=JSON.parse(localStorage.getItem(CFG_DRAFT_KEY)||'null'); if(dr) return Object.assign({}, dr, {media:GAME_CFG_BASE.media, meta:GAME_CFG_BASE.meta}); } }catch(e){} return GAME_CFG_BASE; })();
 const CONFIG = {
-  TEACHER_PIN:'1234',              // รหัสหน้าอาจารย์ / instructor PIN
+  TEACHER_PIN:'',                  // instructor PIN is checked by the server (secret TEACHER_PIN in Cloudflare); a PIN set in the editor stays in this browser until published
   STORAGE_KEY:'phd_lee_sessions_v1', MEDIA_KEY:'phd_lee_media_v1',
   SERVER_URL:'https://pharma-detective-api.nattasitrx.workers.dev',   // results & settings server (Cloudflare Worker + D1); '' = off
   GAME_URL:'https://nattasitrx.github.io/pharma_detective/case-d/', // public link of this case (the site root lets students choose a case)
@@ -1130,7 +1130,7 @@ const UI = {
   sound:['音效','Sound','เสียง'], music:['音樂','Music','เพลง'], qte:['限時選項','Timed choices','จับเวลาตัวเลือก'], motion:['畫面動態','Motion effects','เอฟเฟกต์เคลื่อนไหว'], on:['開','On','เปิด'], off:['關','Off','ปิด'],
   restart:['🔄 重新開始','🔄 Restart','🔄 เริ่มใหม่'], confirmRestart:['確定重新開始？目前進度已存檔。','Restart? Progress so far is saved.','เริ่มใหม่? ความคืบหน้าถูกบันทึกแล้ว'],
   dlgLog:['對話紀錄','Dialogue log','บันทึกบทสนทนา'], youSaid:['你剛剛說','You said','คุณพูดว่า'],
-  tTitle:['教師後台','Instructor dashboard','หน้าอาจารย์'], tPin:['請輸入教師密碼','Enter instructor PIN','กรอกรหัสอาจารย์'], tWrong:['密碼錯誤','Wrong PIN','รหัสไม่ถูกต้อง'],
+  tTitle:['教師後台','Instructor dashboard','หน้าอาจารย์'], tPin:['請輸入教師密碼','Enter instructor PIN','กรอกรหัสอาจารย์'], tWrong:['密碼錯誤','Wrong PIN','รหัสไม่ถูกต้อง'], tWait:['嘗試太多次，請過幾分鐘再試','Too many tries. Please wait a few minutes.','ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่'], tNet:['無法連線到伺服器，請檢查網路','Cannot reach the server. Check the internet connection.','เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองเช็กอินเทอร์เน็ต'],
   tSessions:['學生紀錄','Sessions','บันทึกนักศึกษา'], tMedia:['素材','Media','สื่อ'], tTools:['工具','Tools','เครื่องมือ'],
   tExportJ:['⬇️ 匯出 JSON','⬇️ Export JSON','⬇️ ส่งออก JSON'], tExportC:['⬇️ 匯出文字作答 CSV','⬇️ Export text answers CSV','⬇️ ส่งออกคำตอบ CSV'],
   tImport:['⬆️ 匯入學生 JSON','⬆️ Import student JSON','⬆️ นำเข้า JSON'], tClear:['🗑️ 清除全部','🗑️ Clear all','🗑️ ล้างทั้งหมด'],
@@ -5504,7 +5504,7 @@ function edSettings(b){
     <div class="box"><label class="srow"><span>${TE('stNote')}</span><input class="ein" id="stNote" value="${esc(s.note||'')}" placeholder="${esc(TE('stNotePh'))}"></label></div>
     <div class="box"><label class="srow"><span>${TE('stServer')}</span><input class="ein" id="stServer" value="${esc(s.server!=null?s.server:CONFIG.SERVER_URL)}"></label><p class="muted">${TE('stServerNote')}${esc(CONFIG.SERVER_URL)}</p>
       <label class="srow"><span>${TE('stClass')}</span><input class="ein" id="stClass" value="${esc(s.classCode||'')}" placeholder="main"></label><p class="muted">${TE('stClassNote')}</p></div>
-    <div class="box"><label class="srow"><span>${TE('stPin')}</span><input class="ein enum" id="stPin" value="${esc(s.TEACHER_PIN||'')}" placeholder="${CONFIG_DEF.TEACHER_PIN}"></label><p class="muted">🔒 ${TE('stPinWarn')}</p></div>`;
+    <div class="box"><label class="srow"><span>${TE('stPin')}</span><input class="ein enum" id="stPin" value="${esc(s.TEACHER_PIN||'')}" placeholder="••••"></label><p class="muted">🔒 ${TE('stPinWarn')}</p></div>`;
   const save=()=>{ edSave(); toast(T('saved')); };
   b.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ const v=Math.round(+x.value); if(v>0) s[x.dataset.st]=v; else delete s[x.dataset.st]; save(); });
   $('#stQte').onchange=e=>{ if(e.target.checked) delete s.qte; else s.qte=false; save(); };
@@ -5869,7 +5869,7 @@ function tCss(){ if($('#tCss2')) return; const st=document.createElement('style'
 @media print{ #pBody .dbflow{gap:4px} }`; document.head.appendChild(st); }
 /* ---------- router ---------- */
 function renderTeacher2(b){ tCss();
-  try{ sessionStorage.setItem('phd_tok', String(CONFIG.TEACHER_PIN)); }catch(e){}   // signed in for this browser tab: the case chooser's instructor page (and any case with the same code) opens without asking again
+  try{ sessionStorage.setItem('phd_tok', 'ok'); }catch(e){}   // signed in for this browser tab: the case chooser's instructor page (and any case with the same code) opens without asking again
   if(P.wantTab){ const t=P.wantTab; P.wantTab=null; return openPage('teacher', t); }
   allCasesLink();
   if(P.tab==='tHome') return renderHome(b);
@@ -6152,7 +6152,7 @@ async function teacherDeepLink(){ let t='';
   P.wantTab=PAGES.teacher.tabs.includes(t)?t:null;
   if(typeof CFGS!=='undefined'&&CFGS.promise) await Promise.race([CFGS.promise, sleep(6000)]);   // this case's own instructor code may come with the published version
   let tok=null; try{ tok=sessionStorage.getItem('phd_tok'); }catch(e){}
-  if(tok&&tok===String(CONFIG.TEACHER_PIN)) P.teacherOK=true;
+  if(tok==='ok'||(tok&&CONFIG.TEACHER_PIN&&tok===String(CONFIG.TEACHER_PIN))) P.teacherOK=true;
   openPage('teacher'); }
 addEventListener('load', ()=>setTimeout(teacherDeepLink, 400));
 /* =====================================================================
@@ -7158,9 +7158,14 @@ async function gfxWatch(){
 }
 function applyMotion(){ const st=$('#stage'); st.classList.toggle('nomotion',!S.motion); if(!S.motion){ st.style.setProperty('--px',0); st.style.setProperty('--py',0); } }
 function downloadReport(){ saveSession(true); const s=snapshot(); download(`PharmaDetective_${(s.student.sid||'student').replace(/\W+/g,'_')}_${(s.student.name||'').replace(/\s+/g,'_')}.json`, JSON.stringify(s,null,2)); }
+/* the instructor PIN is not in this file: the server checks it (secret TEACHER_PIN, or a PIN published from the editor) */
+async function pinCheck(v){ if(!v) return false; if(CONFIG.TEACHER_PIN&&v===String(CONFIG.TEACHER_PIN)) return true;
+  const url=serverURL(); if(!url) return null;
+  try{ const r=await fetch(url+'/api/pin',{method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({pin:v, cls:[cfgKey(CFG_REQ_CLASS||'*'), cfgKey('*')]})});
+    if(r.status===429) return 'wait'; const j=await r.json(); return !!(j&&j.ok); }catch(e){ return null; } }
 function teacherLogin(){
   showModal(`<div style="font-size:50px">👩‍🏫</div><h3>${T('tTitle')}</h3><p>${T('tPin')}</p><input id="pinIn" type="password" inputmode="numeric" style="font-size:22px;text-align:center;border-radius:12px;border:none;padding:8px;width:170px;box-shadow:inset 0 0 0 3px #d6cf98">`,
-   [{t:T('ok'), keep:true, fn:(c)=>{ if(c.querySelector('#pinIn').value===CONFIG.TEACHER_PIN){ P.teacherOK=true; MQ.length=0; nextModal(); openPage('teacher'); } else { sfx.error(); toast(T('tWrong')); } }},{t:T('cancel'),cls:''}]);
+   [{t:T('ok'), keep:true, fn:(c)=>{ const v=c.querySelector('#pinIn').value.trim(); if(P.pinBusy) return; P.pinBusy=true; pinCheck(v).then(r=>{ P.pinBusy=false; if(r===true){ P.teacherOK=true; MQ.length=0; nextModal(); openPage('teacher'); } else { sfx.error(); toast(T(r==='wait'?'tWait':r===null?'tNet':'tWrong')); } }); }},{t:T('cancel'),cls:''}]);
   setTimeout(()=>{ const i=$('#pinIn'); if(i){ i.focus(); i.onkeydown=e=>{ if(e.key==='Enter') $('#mCard [data-mb="0"]').click(); }; } },60);
 }
 function allSessions(){ if(S.sessionId) saveSession(true); const m=new Map(); (store.get(CONFIG.STORAGE_KEY)||[]).forEach(s=>{ if(s&&s.id) m.set(s.id,s); });

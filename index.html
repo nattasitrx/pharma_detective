@@ -118,7 +118,7 @@ const T={
 };
 /* instructor page texts */
 Object.assign(T,{
-  tBtn:['👩‍🏫 老師','👩‍🏫 Instructor','👩‍🏫 หน้าอาจารย์'], pinT:['輸入老師密碼','Enter the instructor code','กรอกรหัสอาจารย์'], ok:['確定','OK','ตกลง'], cancel:['取消','Cancel','ยกเลิก'], wrong:['密碼不對','Wrong code','รหัสไม่ถูกต้อง'],
+  tBtn:['👩‍🏫 老師','👩‍🏫 Instructor','👩‍🏫 หน้าอาจารย์'], pinT:['輸入老師密碼','Enter the instructor code','กรอกรหัสอาจารย์'], ok:['確定','OK','ตกลง'], cancel:['取消','Cancel','ยกเลิก'], wrong:['密碼不對','Wrong code','รหัสไม่ถูกต้อง'], pinWait:['嘗試太多次，請過幾分鐘再試','Too many tries. Please wait a few minutes.','ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่'], pinNet:['無法連線到伺服器，請檢查網路','Cannot reach the server. Check the internet connection.','เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองเช็กอินเทอร์เน็ต'],
   hubT:['👩‍🏫 老師後台・所有案例','👩‍🏫 Instructor dashboard · all cases','👩‍🏫 หน้าอาจารย์ · ทุกเคส'],
   hubIntro:['在這裡開關每個案例、看每個案例有多少人玩，再進入那個案例看結果或調整遊戲。','Open or close each case, see how many students played it, then go into a case to see its results or customise it.','เปิด/ปิดแต่ละเคส ดูว่ามีนักศึกษาเล่นกี่คน แล้วเข้าไปดูผลหรือปรับเกมของเคสนั้นได้เลย'],
   close:['✕ 關閉','✕ Close','✕ ปิด'], keyH:['🔑 先輸入「收結果密碼」','🔑 First, enter the results key','🔑 ใส่ "รหัสรับผล" ก่อน'],
@@ -193,17 +193,16 @@ const tkey=()=>get('phd_tkey')||'';
 const toast=t=>{ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2200); };
 const base=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 const hubCaseURL=(c,tab)=>{ const q=new URLSearchParams(); if(cls) q.set('class',cls); q.set('lang',lang); q.set('teacher',tab); return c.path+'?'+q.toString(); };
-/* a case's own instructor code may have been changed in its published version: accept those too */
-/* each case's instructor code is the one in the version its students get (or the built-in one): the same code opens that case's own dashboard */
-function casePin(c){ const n=cls||'main', ask=q=>fetch(`${API}/api/config?${q}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(!j||!j.ok) throw new Error('http'); return j; });
-  const p=c.id==='a'?ask(`class=${encodeURIComponent(n)}`):ask(`class=${encodeURIComponent(c.id+'--'+n)}&exact=1`).then(j=>j.config?j:ask(`class=${encodeURIComponent(c.id+'--all')}&exact=1`));
-  return p.then(j=>{ const v=j.config&&j.config.settings&&j.config.settings.TEACHER_PIN; return v?String(v):'1234'; }).catch(()=>'1234'); }
-function loadPins(){ if(!HUB.pinsReady) HUB.pinsReady=Promise.all(CASES.map(casePin)).then(a=>{ HUB.pins=new Set(a); }); return HUB.pinsReady; }
-const tokOK=async()=>{ let t=null; try{ t=sessionStorage.getItem('phd_tok'); }catch(e){} if(!t) return false; await loadPins(); return HUB.pins.has(t); };
+/* the instructor PIN is not in this file: the server checks it (secret TEACHER_PIN, or a PIN a case published from its editor) */
+const pinClasses=()=>{ const n=cls||'main'; return CASES.flatMap(c=>c.id==='a'?[n,'*']:[c.id+'--'+n, c.id+'--all']); };
+async function pinCheck(v){ if(!v) return false;
+  try{ const r=await fetch(`${API}/api/pin`,{method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({pin:v, cls:pinClasses()})});
+    if(r.status===429) return 'wait'; const j=await r.json(); return !!(j&&j.ok); }catch(e){ return null; } }
+const tokOK=async()=>{ let t=null; try{ t=sessionStorage.getItem('phd_tok'); }catch(e){} return t==='ok'; };
 async function hubEnter(){ (await tokOK())?openHub():askPin(); }
 function askPin(){ const m=document.getElementById('pin'), i=document.getElementById('pinIn'); m.hidden=false; i.value=''; setTimeout(()=>i.focus(),50); }
-async function pinOk(){ const v=document.getElementById('pinIn').value.trim(); await loadPins(); if(!HUB.pins.has(v)){ toast(L('wrong')); return; }
-  try{ sessionStorage.setItem('phd_tok',v); }catch(e){} document.getElementById('pin').hidden=true; openHub(); }
+async function pinOk(){ const v=document.getElementById('pinIn').value.trim(); if(HUB.pinBusy) return; HUB.pinBusy=true; const r=await pinCheck(v); HUB.pinBusy=false; if(r!==true){ toast(L(r==='wait'?'pinWait':r===null?'pinNet':'wrong')); return; }
+  try{ sessionStorage.setItem('phd_tok','ok'); }catch(e){} document.getElementById('pin').hidden=true; openHub(); }
 function openHub(){ HUB.on=true; renderHub(); document.getElementById('hub').scrollIntoView({behavior:'smooth', block:'start'}); if(tkey()&&!HUB.pulled) pullAll(); refreshStatus(); }
 async function pullAll(){ const k=tkey(); if(!k){ toast(L('noKey')); return; } HUB.err=''; HUB.busy=true; renderHub();
   try{ let off=0, got=[]; while(off!=null){ const r=await fetch(`${API}/api/sessions?after=${encodeURIComponent(off)}`,{headers:{'X-Teacher-Key':k}, cache:'no-store'});
@@ -249,7 +248,7 @@ document.getElementById('pinOk').onclick=pinOk; document.getElementById('pinNo')
 document.getElementById('pinIn').onkeydown=e=>{ if(e.key==='Enter') pinOk(); };
 const _render=render; render=function(){ _render(); renderHub(); };
 
-if(!direct){ loadPins(); if(qs.get('teacher')) hubEnter(); }
+if(!direct){ if(qs.get('teacher')) hubEnter(); }
 </script>
 </body>
 </html>

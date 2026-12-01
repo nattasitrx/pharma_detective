@@ -20,7 +20,7 @@ A detective game for pharmacy students, built on real-world home-care pharmacy p
 | **C · The Secret of Mrs. Wang** (王太太的秘密) | A 61-year-old factory worker and mother of five who stops her medicines when headaches strike, and broke her wrist in a fall this year. |
 | **D · The Secret of Uncle Lee** (李伯伯的秘密) | An 88-year-old veteran living alone on a 4th floor with no lift: 93 doctor visits in a year, and inhalers he cannot quite use. |
 
-Also in the series: **[Four Floors of Uncle Lee](https://nattasitrx.github.io/pharma_detective/four-floors/)** (李伯伯的四層樓), a short story game where you live three days as Uncle Lee before you meet him as a patient.
+Also in the series: **[Four Floors of Uncle Lee](https://nattasitrx.github.io/pharma_detective/four-floors/)** (สี่ชั้นของลุงหลี่), a short story game where you live three days as Uncle Lee before you meet him as a patient.
 
 ## For students
 

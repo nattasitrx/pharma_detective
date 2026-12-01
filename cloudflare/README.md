@@ -17,15 +17,16 @@ It runs on the Cloudflare Workers free plan (no credit card). One class of about
 2. Connect GitHub when asked. Cloudflare copies this folder into a new repository in your account and deploys it.
 3. The database (`pharma-detective`) is created automatically. Its tables are created on first use, so there are no migrations to run.
 4. Set the secret **`TEACHER_KEY`** (the instructor key). If the setup page does not ask for it: Worker → Settings → Variables and Secrets → Add → type **Secret**.
-5. Open `https://pharma-detective-api.<your-subdomain>.workers.dev/api/health`. It should say `"ok":true` and `"keySet":true`.
-6. Put that address in the game: `CONFIG.SERVER_URL` in `index.html`.
+5. Set the secret **`TEACHER_PIN`** (the code instructors type to open the instructor page, for example `1234`). It is kept only in Cloudflare, so it is not visible in the game's code on GitHub.
+6. Open `https://pharma-detective-api.<your-subdomain>.workers.dev/api/health`. It should say `"ok":true`, `"keySet":true` and `"pinSet":true`.
+7. Put that address in the game: `CONFIG.SERVER_URL` in `index.html`.
 
 ### Without the button (dashboard only)
 
 1. Workers & Pages → Create → Start with Hello World → name it `pharma-detective-api` → Deploy → Edit code → replace everything with `src/index.js` → Deploy.
 2. Storage & Databases → D1 → Create database → `pharma-detective`.
 3. The Worker → Settings → Bindings → Add → D1 database → variable name **`DB`** → choose `pharma-detective`.
-4. The Worker → Settings → Variables and Secrets → Add → Secret → `TEACHER_KEY`.
+4. The Worker → Settings → Variables and Secrets → Add → Secret → `TEACHER_KEY`, and again for `TEACHER_PIN`.
 
 ## API
 
@@ -39,7 +40,10 @@ It runs on the Cloudflare Workers free plan (no credit card). One class of about
 | `GET /api/configs` | instructor | which versions are published |
 | `PUT /api/config?class=…\|*&note=…` | instructor | publish a version (`*` = every link) |
 | `DELETE /api/config?class=…\|*` | instructor | withdraw a published version |
+| `POST /api/pin` | game | check an instructor PIN: `{"pin":"…","cls":[class keys]}` sent as `text/plain`. Accepts the `TEACHER_PIN` secret or a PIN an instructor published from the editor. 8 wrong tries per 10 minutes per address, then `429`. |
 
-Instructor routes need the header `X-Teacher-Key` to match the `TEACHER_KEY` secret. To change the key, change the secret in Cloudflare; no redeploy is needed.
+Instructor routes need the header `X-Teacher-Key` to match the `TEACHER_KEY` secret. To change the key or the instructor PIN, change the secret in Cloudflare; no redeploy is needed. `GET /api/config` blanks any `TEACHER_PIN` inside a published version, so students cannot read it.
+
+The PIN only keeps students out of the instructor page. The game runs in the browser, so a student who knows browser developer tools could still read the game's answers in its code. Student results are protected separately by `TEACHER_KEY`.
 
 `src/index.js` has no imports and no build step.

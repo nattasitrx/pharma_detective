@@ -69,6 +69,10 @@ sub("{k:'hypo', ok:mr('m3')&&!alive('P8'),", "{k:'hypo', ok:!!S.found.P8&&!alive
 sub("b:mr('m3')?['🚑',['夜間低血糖跌倒住院'", "b:S.found.P8?['🚑',['夜間低血糖跌倒住院'")
 sub("{k:'urine', ok:mr('m1')&&mr('m2'),", "{k:'urine', ok:mr('m2'),")
 sub("mr('m1')?['Clarinase 停了", "1?['Clarinase 停了")
+# 8 Dec 2026: the good ending follows the mission's answer (Benamine and Peace), with the self-paid Clarinase stopped as well
+sub("['自費的 Clarinase 和 Benamine 停了，鼻子改用鼻噴劑和生理食鹽水：", "['Benamine 和鼻福錠（Peace）停了，自費的 Clarinase 也不吃了，鼻子改用鼻噴劑和生理食鹽水：")
+sub("'The self-paid Clarinase and the Benamine were stopped and his nose now gets a nasal spray and saline rinse.", "'Benamine and Peace were stopped, the self-paid Clarinase too, and his nose now gets a nasal spray and saline rinse.")
+sub("'หยุด Clarinase ที่ซื้อเองกับ Benamine แล้ว จมูกเปลี่ยนไปใช้", "'หยุด Benamine กับ Peace แล้ว Clarinase ที่ซื้อเองก็เลิกด้วย จมูกเปลี่ยนไปใช้")
 assert "mr('m1')" not in s and "mr('m3')" not in s
 # 4. reading time for timed choices; no clue glow in the search
 sub("    const box=$('#choices'); let h=''; const timed=o.timer&&S.qte&&!D.editPlay;",

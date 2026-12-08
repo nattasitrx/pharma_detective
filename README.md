@@ -627,3 +627,37 @@ minutes after a time-out (-3); the language is not remembered across a reload; F
 three bags, thirteen packets" and "three nights ago" where Case D has 20 medicines from four places and the fall on
 Thursday night. Not checkable from here: real phones, sound by ear, the instructor's server settings (including
 whether they override the 70 minutes) and the open/closed switch.
+
+### Case D after four classes (8 Dec 2026, owner: "fix proposals 1–4")
+
+The owner exported the class data of Case D (111 games by 97 students, 23 Nov–7 Dec; 76 students finished; ranks S 13 · A 54 · B 8 · C 1 · D 1;
+about 30 minutes of play; four written comments). No scoring bug showed in the data (the same order always got the same verdict), but three
+designs cost students more than they should, and one comment reported pages that would not scroll.
+
+- **Source and live pages were out of step.** On 1 Dec another session moved the instructor PIN out of the pages (the Cloudflare Worker checks
+  it) by editing the built pages on `main` directly. A build from this branch would have put the PIN back. `mk_pin.py` (last step of
+  `rebuild_cd.sh`, cases A, C and D) re-applies that change; with it the build reproduced the live pages of 1 Dec byte for byte. The local
+  test copies (`site_t`, never published) get a local test code from `sync_t.sh`, and the tests type that.
+- **1. Inhaler order game — the "breathe out" card.** First-try success was 35% (MDI), 68% (spacer), 28% (Respimat). The most common MDI mistake
+  (25 of 79) was the card "Breathe out fully, away from the mouthpiece" placed after the hold: students read it as breathing out at the end, and
+  the game then also said "breathed out into the mouthpiece". The card now reads "Before the dose: breathe out fully, away from the mouthpiece"
+  (three inhalers, three languages); breathing out after the dose and the hold is no longer "into the mouthpiece" — only the missing breath out
+  before the dose is noted (`cd/d_isim.js`).
+- **2. Red basket (mission 1/4) — Clarinase.** 34 of 76 put Clarinase in the basket and only 31 were fully right; just before the mission Ms Yeh
+  says Peace + Clarinase doubles the pseudoephedrine (harder to pass urine with BPH), and the good ending stops Clarinase. Clarinase is now, like
+  Spiolto, neither required nor an error, and its card always says why (`ACB_OKAY`, `cd/d_acb.js`). The good "urine" ending named Clarinase and
+  Benamine only; it now names the mission's two medicines, Benamine and Peace, with Clarinase stopped as well (`cd/mk_dlite.py`).
+- **3. Pages that would not scroll.** In a simulated tablet (1180×820, 1024×768, touch) every panel that holds more than fits does scroll under a
+  finger, so the report could not be reproduced here; a real iPad could not be tried. What the runs did show: the mission explanation, the steps
+  of the final summary, the two-week report and the results list are longer than their panels, with nothing on screen saying so. Every such panel
+  now shows a round ▼ button while there is more to see (a tap pages down, at the end ▲ goes back to the top); it works by a tap and does not
+  depend on swiping (`cd/d_scrollcue.js`, added by `cd/mk_dease_post.py`).
+- **4. Super magnifier and rank S.** In practice mode the search only ends when all 7 key items are found, and when the charges run out the game
+  itself says to use the super magnifier; 36 of 77 finished games used it and 8 missed S for that alone. "Use no hints" is no longer a condition
+  for S; the magnifier still costs 5 minutes and 80 points (`cd/mk_dease_post.py`).
+- **Tests.** `d_dec8_test.py` (56 checks: card text and fit, the two breathe-out cases, basket grading, ending text, rank without the hint
+  condition, the ▼ button on tablet/phone/desktop). `test_case.py`: `TABLET=1|2|3` (iPad-like touch screens) and `WATCH=1` (notes what is cut off
+  or needs scrolling, and tries a real finger swipe on it).
+- **Seen in the data, not changed.** The pre/post Beers question barely moved (56 → 60 of 77 right; the wrong answer is mostly loratadine).
+  Testimony statement 1 draws 61 wrong presentations in 146 (mostly the hospital-B bag). eGFR, CrCl and the counselling duel are right for almost
+  everyone. 24 of 77 reflections are under 10 characters (typing on a tablet). An upright tablet shows the stage small; nothing asks to turn it.

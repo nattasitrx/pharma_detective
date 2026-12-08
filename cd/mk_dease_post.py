@@ -28,4 +28,12 @@ new = ("const keyN=KEY_ITEMS.filter(hasEv).length;\n"
        "  if(keyN<KEY_ITEMS.length){ show('yeh','L','sad'); await say('yeh','sad',[`時間到了。關鍵證據只找到 ${keyN}/${KEY_ITEMS.length}，今天只能先到這裡。`,`Time is up. We found only ${keyN} of the ${KEY_ITEMS.length} key items. We have to stop here for today.`,`หมดเวลาแล้ว เจอหลักฐานสำคัญแค่ ${keyN}/${KEY_ITEMS.length} ชิ้น วันนี้ต้องพอแค่นี้ก่อน`]); }\n"
        "  else { " + old + " }")
 sub(old, new)
-open(p, 'w', encoding='utf-8').write(s); print(p, 'Case D post-merge: visit 70 min, time-out line in the search, nothing lost')
+# 4. (8 Dec 2026, owner, from the class data) the super magnifier no longer bars rank S. In practice mode the search only ends when
+#    all 7 key items are found, and when the 16 magnifier charges run out the game itself says "use the Super magnifier":
+#    36 of 77 finished games used it, and 8 missed S for that alone. It still costs 5 minutes of the visit and 80 points.
+sub("const list=[['g_found',found===PROBLEMS.length],['g_hints',S.hints===0],['g_tb',tb],", "const list=[['g_found',found===PROBLEMS.length],['g_tb',tb],")
+# 5. (8 Dec 2026) a "more below" button on every panel that scrolls inside itself (cd/d_scrollcue.js): the class plays on tablets
+cue = open(f'{H}/d_scrollcue.js', encoding='utf-8').read(); assert '</script' not in cue
+assert s.rstrip().endswith('</body>\n</html>'), 'page end'
+i = s.rindex('</body>'); s = s[:i] + '<script>\n' + cue + '</script>\n' + s[i:]
+open(p, 'w', encoding='utf-8').write(s); print(p, 'Case D post-merge: visit 70 min, time-out line in the search, the magnifier does not bar S, more-below buttons, nothing lost')

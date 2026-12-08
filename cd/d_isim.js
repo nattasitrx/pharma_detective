@@ -220,15 +220,15 @@ const FLOW_T={
 /* ---- order mode: the cards, the correct orders, the words ---- */
 const INH={order:true};   // false = the hands-on simulator (kept below; its tests set this)
 const ORD_CARDS={
-  mdi:{cap:['拔掉蓋子','Take the cap off','ถอดฝาครอบ','🧢'], shake:['上下搖 4–5 下','Shake it 4–5 times','เขย่า 4–5 ครั้ง','👋'], out:['離開吸嘴，把氣吐乾淨','Breathe out fully, away from the mouthpiece','หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'],
+  mdi:{cap:['拔掉蓋子','Take the cap off','ถอดฝาครอบ','🧢'], shake:['上下搖 4–5 下','Shake it 4–5 times','เขย่า 4–5 ครั้ง','👋'], out:['吸藥前：離開吸嘴，把氣吐乾淨','Before the dose: breathe out fully, away from the mouthpiece','ก่อนสูดยา: หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'],
     mouth:['含住吸嘴，嘴唇包緊','Mouthpiece in, lips sealed','อมปากกระบอก ปิดปากให้สนิท','👄'], pressin:['開始慢慢深吸氣，同時按藥罐 1 下','Start a slow, deep breath in and press once, together','เริ่มสูดช้าๆ ลึกๆ พร้อมกับกดยา 1 ครั้ง','👆'],
     pressfirst:['先按完藥，再開始吸氣','Press the dose first, then start to breathe in','กดยาให้เสร็จก่อน แล้วค่อยเริ่มสูด','⏱️'], fast:['用力快速吸一大口','Breathe in fast and hard','สูดเข้าเร็วๆ แรงๆ','⚡'],
     hold:['閉氣數到 10','Hold the breath for a count of 10','กลั้นหายใจ นับ 1 ถึง 10','🤐'], recap:['蓋回蓋子','Put the cap back on','ปิดฝาครอบกลับ','✅']},
   spacer:{cap:['拔掉蓋子','Take the cap off','ถอดฝาครอบ','🧢'], shake:['上下搖 4–5 下','Shake it 4–5 times','เขย่า 4–5 ครั้ง','👋'], attach:['把吸入器插進輔助器','Push the inhaler into the spacer','เสียบยาพ่นเข้ากระบอกช่วยสูด','🔌'],
-    out:['離開吸嘴，把氣吐乾淨','Breathe out fully, away from the mouthpiece','หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'], mouth:['含住輔助器的吸嘴','Lips around the spacer mouthpiece','อมปากกระบอกช่วยสูด','👄'],
+    out:['吸藥前：離開吸嘴，把氣吐乾淨','Before the dose: breathe out fully, away from the mouthpiece','ก่อนสูดยา: หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'], mouth:['含住輔助器的吸嘴','Lips around the spacer mouthpiece','อมปากกระบอกช่วยสูด','👄'],
     press:['按藥罐 1 下','Press the canister once','กดกระป๋องยา 1 ครั้ง','👆'], in:['慢慢深吸氣','Breathe in slowly and deeply','สูดหายใจเข้าช้าๆ ลึกๆ','🌬️'], hold:['閉氣數到 10','Hold the breath for a count of 10','กลั้นหายใจ นับ 1 ถึง 10','🤐'],
     two:['連按藥罐 2 下','Press the canister twice in a row','กดยา 2 ครั้งติดกัน','✌️'], fast:['用力快速吸一大口','Breathe in fast and hard','สูดเข้าเร็วๆ แรงๆ','⚡']},
-  resp:{turn:['蓋子蓋著，轉底座到「喀」','Cap closed: turn the base until it clicks','ปิดฝาไว้ หมุนฐานจนได้ยินเสียงคลิก','🔄'], open:['打開綠色蓋子','Flip the green cap open','เปิดฝาสีเขียวให้สุด','🔓'], out:['離開吸嘴，把氣吐乾淨','Breathe out fully, away from the mouthpiece','หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'],
+  resp:{turn:['蓋子蓋著，轉底座到「喀」','Cap closed: turn the base until it clicks','ปิดฝาไว้ หมุนฐานจนได้ยินเสียงคลิก','🔄'], open:['打開綠色蓋子','Flip the green cap open','เปิดฝาสีเขียวให้สุด','🔓'], out:['吸藥前：離開吸嘴，把氣吐乾淨','Before the dose: breathe out fully, away from the mouthpiece','ก่อนสูดยา: หายใจออกให้สุด (หันออกจากปากกระบอก)','😮‍💨'],
     mouth:['含住吸嘴，不擋住通氣孔','Lips on, air vents uncovered','อมปากกระบอก ไม่บังรูอากาศ','👄'], pressin:['開始慢慢深吸氣，同時按灰色按鈕','Start a slow, deep breath in and press the button, together','เริ่มสูดช้าๆ ลึกๆ พร้อมกับกดปุ่มสีเทา','👆'],
     shake:['上下搖 4–5 下','Shake it 4–5 times','เขย่า 4–5 ครั้ง','👋'], fast:['用力快速吸一大口','Breathe in fast and hard','สูดเข้าเร็วๆ แรงๆ','⚡'],
     hold:['閉氣數到 10','Hold the breath for a count of 10','กลั้นหายใจ นับ 1 ถึง 10','🤐'], close:['蓋上蓋子','Close the cap','ปิดฝา','✅']}};
@@ -664,7 +664,8 @@ function inhSim(dev){
         turn:async()=>{ if(s.atMouth){ bub(L(FLOWX.takeOut)); sfx.error(); await W(800); return; } if(s.capOpen) E('openTurn'); prep();
           devG.querySelector('.sd-stripes').animate([{transform:'translateY(0)'},{transform:'translateY(14px)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:500}); sfx.ratchet(); bub(L(SIMX.click),900); s.turned=true; await W(750); },
         open:async()=>{ if(s.atMouth){ bub(L(FLOWX.takeOut)); sfx.error(); await W(800); return; } prep(); s.capOpen=true; sfx.capOff(); draw(); await W(650); },
-        out:async()=>{ if(s.atMouth){ E('outIn'); bub(L(FLOWX.outAway),1800); } else bench.classList.add('face-open'); sfx.sigh();
+        out:async()=>{ if(s.atMouth&&s.good&&s.held) await fromMouth();   /* 8 Dec 2026: breathing out after the dose and the hold is the normal end of the breath (inhaler away first): not 'into the mouthpiece'. The missing breath out BEFORE the dose is already noted (noOut). */
+          if(s.atMouth){ E('outIn'); bub(L(FLOWX.outAway),1800); } else bench.classList.add('face-open'); sfx.sigh();
           while(s.lungs>.07){ s.lungs=Math.max(.06,s.lungs-.04); draw(); await W(55); } s.exhaled=true; bench.classList.remove('face-open'); await W(300); },
         mouth:async()=>{ if(dev!=='resp'&&dev!=='spacer'&&s.capOn){ bub(L(FLOWX.capFirst)); E('capOn'); await W(900); return; }
           if(dev==='resp'&&!s.capOpen){ bub(L(FLOWX.openFirst)); E('capShut'); await W(900); return; }

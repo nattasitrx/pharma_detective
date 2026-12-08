@@ -4,13 +4,16 @@ const ACB_RED=['benamine','peace'];
 /* 21 Nov 2026 (owner): the explanation says the tiotropium in Spiolto is anticholinergic too, yet putting Spiolto in the basket was marked wrong.
    It is anticholinergic, but inhaled and needed for his COPD, and the question is about the two sedating oral antihistamines: so Spiolto in the basket
    is neither required nor an error, and its card always carries the note. */
-const ACB_OKAY=['spiolto'];
+/* 8 Dec 2026 (owner, from the class data: 34 of 76 students put Clarinase in the basket): just before this mission Ms Yeh says that Peace + Clarinase
+   doubles the pseudoephedrine and makes it harder to pass urine with BPH, and the good ending stops Clarinase. Loratadine is 2nd-generation, so Clarinase
+   is not one of the two asked for, but putting it in the basket is not an error either; its card always carries the note. */
+const ACB_OKAY=['spiolto','clarinase'];
 const ACB_IDS=['benamine','clarinase','peace','spiolto','mopride','amtrel'];
 const ACB_G={peace:'triprolidine + pseudoephedrine', spiolto:'tiotropium + olodaterol (inhaled)', clarinase:'loratadine + pseudoephedrine', amtrel:'amlodipine + benazepril'};
 const ACB_WHY={
   benamine:['第一代抗組織胺：嗜睡、強烈抗膽鹼','1st-gen antihistamine: sedating, strongly anticholinergic','ยาแก้แพ้รุ่นแรก: ง่วง ต้านโคลิเนอร์จิกแรง'],
   peace:['triprolidine 也是第一代抗組織胺','triprolidine is a 1st-gen antihistamine too','triprolidine ก็เป็นยาแก้แพ้รุ่นแรก'],
-  clarinase:['loratadine 是不嗜睡的第二代（問題在偽麻黃鹼重複）','loratadine is a non-sedating 2nd-gen (its problem is the doubled pseudoephedrine)','loratadine เป็นรุ่นสอง ไม่ง่วง (ปัญหาของมันคือ pseudoephedrine ซ้ำ)'],
+  clarinase:['loratadine 是不嗜睡的第二代抗組織胺，不是這題要找的那兩個；但裡面的偽麻黃鹼會讓攝護腺肥大更尿不出來，又和 Peace 重複，所以它也該停。這題不算錯','loratadine is a non-sedating 2nd-generation antihistamine, so it is not one of the two asked for; but its pseudoephedrine makes passing urine harder with BPH and doubles the one in Peace, so it should stop too. Not counted as wrong here','loratadine เป็นยาแก้แพ้รุ่นสอง ไม่ง่วง จึงไม่ใช่ 2 ตัวที่ข้อนี้ถาม แต่ pseudoephedrine ในเม็ดทำให้คนต่อมลูกหมากโตปัสสาวะยากขึ้น และซ้ำกับใน Peace จึงควรหยุดเช่นกัน ข้อนี้ไม่นับผิด'],
   spiolto:['tiotropium 也是抗膽鹼藥，要算進總負擔；但它是吸入劑、主要作用在肺，COPD 需要它：繼續用，留意排尿。這題不算錯，也不是要停的藥','tiotropium is anticholinergic too and counts toward his total burden; but it is inhaled, acts mainly in the lungs and his COPD needs it: keep it, watch his urine flow. Not counted as wrong here, and not one to stop','tiotropium ก็ต้านโคลิเนอร์จิกและนับรวมในภาระทั้งหมด แต่เป็นยาพ่น ออกฤทธิ์ที่ปอดเป็นหลัก และจำเป็นต่อ COPD: ใช้ต่อ เฝ้าดูอาการปัสสาวะลำบาก ข้อนี้ไม่นับผิด และไม่ใช่ยาที่ต้องหยุด'],
   mopride:['腸胃蠕動藥，沒有抗膽鹼作用','a gut-motility drug, not anticholinergic','ยากระตุ้นลำไส้ ไม่ต้านโคลิเนอร์จิก'],
   amtrel:['降血壓藥，沒有抗膽鹼作用','a blood-pressure drug, not anticholinergic','ยาลดความดัน ไม่ต้านโคลิเนอร์จิก']};

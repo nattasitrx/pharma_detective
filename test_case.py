@@ -7,11 +7,52 @@ from playwright.sync_api import sync_playwright
 SP = os.path.dirname(os.path.abspath(__file__)); OUT = f'{SP}/t15'; os.makedirs(OUT, exist_ok=True)
 CASE = os.environ.get('CASE', 'c'); LANG = sys.argv[1] if len(sys.argv) > 1 else 'zh'; MODE = sys.argv[2] if len(sys.argv) > 2 else 'practice'
 MOB = os.environ.get('MOBILE') == '1'; VIEWM = os.environ.get('VIEW', 'tp')
-TAG = f'{CASE}_{LANG}_{MODE[0]}_{"m" if MOB else "d"}_{VIEWM}' + ('_bad' + os.environ['BAD'].replace('1', '') if os.environ.get('BAD') in ('1', '2', '3') else '')
+# TABLET=1|2|3: iPad-like touch screens (1180x820, 1024x768 landscape, 820x1180 upright) -- the class plays on tablets (8 Dec 2026)
+TAB = {'1': (1180, 820), '2': (1024, 768), '3': (820, 1180)}.get(os.environ.get('TABLET', ''))
+# WATCH=1: every half second, note what is cut off or needs scrolling on the screen (notes['clip'])
+WATCH_JS = r'''(()=>{ const seen={}; window.__clip=seen;
+  const path=el=>{ const a=[]; for(let e=el;e&&e!==document.body&&a.length<4;e=e.parentElement) a.unshift(e.id?'#'+e.id:(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())); return a.join('>'); };
+  const scroller=el=>{ for(let e=el.parentElement;e;e=e.parentElement){ const oy=getComputedStyle(e).overflowY; if((oy==='auto'||oy==='scroll')&&e.scrollHeight>e.clientHeight+4) return e; } return null; };
+  const rec=(kind,el,extra)=>{ const S=(window.__PD__&&window.__PD__.S)||{}; const k=kind+' ch'+(S.chapter==null?'?':S.chapter)+' '+path(el); const o=seen[k]||(seen[k]={n:0}); o.n++; Object.assign(o,extra); o.txt=(el.innerText||'').trim().replace(/\s+/g,' ').slice(0,50); };
+  const scan=()=>{ try{ const vh=innerHeight, vw=innerWidth, stg=document.querySelector('#stage'), sr=stg?stg.getBoundingClientRect():{top:0,bottom:vh,left:0,right:vw};
+    document.querySelectorAll('body *').forEach(el=>{ if(!el.getClientRects().length) return; const cs=getComputedStyle(el); if(cs.visibility==='hidden'||+cs.opacity<.05||cs.pointerEvents==='none') return;
+      const r=el.getBoundingClientRect(); if(r.width<30||r.height<14||r.bottom<0||r.top>vh||r.right<0||r.left>vw) return;
+      const dy=el.scrollHeight-el.clientHeight, oy=cs.overflowY;
+      if(dy>8&&el.clientHeight>0){
+        if(oy==='auto'||oy==='scroll'){ const c=document.elementFromPoint(Math.min(vw-2,Math.max(2,r.left+r.width/2)),Math.min(vh-2,Math.max(2,r.top+r.height/2))); let ta=''; for(let e=c;e&&e!==el.parentElement;e=e.parentElement){ const t=getComputedStyle(e).touchAction; if(t&&t!=='auto'&&t!=='manipulation'){ ta=t+'@'+path(e); break; } }
+          rec('SCROLL',el,{dy,h:el.clientHeight,touch:ta}); }
+        else if((oy==='hidden'||oy==='clip')&&(el.innerText||'').trim().length>14&&!/^(HTML|BODY)$/.test(el.tagName)) rec('CLIP',el,{dy,h:el.clientHeight}); }
+      if(/^(BUTTON|A|P|LI|H1|H2|H3|H4|LABEL|INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(el.tagName)&&!scroller(el)){
+        const off=Math.max(r.bottom-Math.min(vh,sr.bottom), Math.max(0,sr.top)-r.top, r.right-Math.min(vw,sr.right), Math.max(0,sr.left)-r.left);
+        if(off>3) rec('OFF',el,{off:Math.round(off)}); }
+    }); }catch(e){ seen.err=String(e); } };
+  setInterval(scan,500); })();'''
+TAG = f'{CASE}_{LANG}_{MODE[0]}_{"m" if MOB else "d"}_{VIEWM}' + ('_bad' + os.environ['BAD'].replace('1', '') if os.environ.get('BAD') in ('1', '2', '3') else '') + (f"_tab{os.environ['TABLET']}" if os.environ.get('TABLET') in ('1', '2', '3') else '')
 URL = os.environ.get('GAME_URL', f'http://localhost:8100/case-{CASE}/?class=ph2026a')
 errors, logs, notes = [], [], {}
 def vis(pg, sel): return pg.evaluate(f"()=>{{const e=document.querySelector('{sel}'); return !!e && !e.classList.contains('hidden') && e.getClientRects().length>0}}")
-def shot(pg, n): pg.screenshot(path=f'{OUT}/{TAG}_{n}.png')
+PROBED = {}
+def touch_probe(pg):
+    """WATCH=1 on a touch screen: whatever needs scrolling right now gets a real finger swipe (once per place); notes['touch'] says whether it moved."""
+    if not (os.environ.get('WATCH') and (TAB or MOB)): return
+    try:
+        L = pg.evaluate("""()=>{ const out=[], vh=innerHeight, vw=innerWidth; const path=el=>{ const a=[]; for(let e=el;e&&e!==document.body&&a.length<4;e=e.parentElement) a.unshift(e.id?'#'+e.id:(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())); return a.join('>'); };
+          document.querySelectorAll('body *').forEach(el=>{ if(!el.getClientRects().length) return; const cs=getComputedStyle(el), oy=cs.overflowY; if(oy!=='auto'&&oy!=='scroll') return; const dy=el.scrollHeight-el.clientHeight; if(dy<=8||el.clientHeight<=0) return;
+            const r=el.getBoundingClientRect(); if(r.width<60||r.height<40||r.bottom<0||r.top>vh) return; const x=Math.min(vw-4,Math.max(4,r.left+r.width/2)), y=Math.min(vh-4,Math.max(4,r.top+r.height*.6)); const c=document.elementFromPoint(x,y);
+            el.dataset.probe=path(el); out.push({k:'ch'+((window.__PD__&&window.__PD__.S.chapter)??'?')+' '+path(el), sel:path(el), x, y, dy, h:el.clientHeight, inside:!!(c&&el.contains(c)), top:c?path(c):''}); }); return out; }""")
+        for o in L:
+            if o['k'] in PROBED: continue
+            if not o['inside']: PROBED.setdefault(o['k'] + ' (covered)', {'dy': o['dy'], 'top': o['top']}); continue
+            n = len(PROBED); pg.screenshot(path=f'{OUT}/{TAG}_probe{n:02d}.png')
+            cdp = pg.context.new_cdp_session(pg); dist = min(o['dy'], 160) + 30   # a finger drag as raw touch events (Input.synthesizeScrollGesture does nothing in the headless browser)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': o['x'], 'y': o['y']}]})
+            for i in range(1, 11): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': o['x'], 'y': o['y'] - dist * i / 10}]}); time.sleep(0.02)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); cdp.detach(); time.sleep(0.4)
+            st = pg.evaluate("(k)=>{ const el=[...document.querySelectorAll('[data-probe]')].find(e=>e.dataset.probe===k); if(!el) return null; const t=el.scrollTop; el.scrollTop=0; return t; }", o['sel'])
+            PROBED[o['k']] = {'dy': o['dy'], 'h': o['h'], 'moved': st, 'shot': n, 'top': o['top'], 'cues': pg.locator('.sc-cue').count()}
+    except Exception as e: PROBED.setdefault('err', str(e)[:200])
+def shot(pg, n):
+    pg.screenshot(path=f'{OUT}/{TAG}_{n}.png'); touch_probe(pg)
 TXT = {
  'name': {'zh': '小晴', 'en': 'Mint', 'th': 'มิ้นท์'},
  'empathy': {'zh': '聽起來真的很辛苦，謝謝您願意跟我們分享。', 'en': 'That sounds really hard. Thank you for sharing with us.', 'th': 'ฟังดูลำบากมากเลย ขอบคุณที่เล่าให้ฟังนะคะ'},
@@ -207,7 +248,7 @@ def handle_fb(pg):
     pg.click('#fbSend'); time.sleep(0.4); notes['fb'] = pg.evaluate("()=>window.__PD__.S.fb")
 def pump(pg, until=None, maxn=320, pick=0):
     for _ in range(maxn):
-        uichk(pg)
+        uichk(pg); touch_probe(pg)
         if until and until(): return True
         if vis(pg, '#modal'): pg.click('#mCard [data-mb="0"]'); time.sleep(0.3); continue
         if vis(pg, '#calcBox'): handle_calc(pg); continue
@@ -239,8 +280,9 @@ def free(pg, text):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={'width': 844, 'height': 390} if MOB else {'width': 1440, 'height': 810}, is_mobile=MOB, has_touch=MOB, device_scale_factor=2 if MOB else 1, **({'user_agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'} if os.environ.get('UA') == 'ios' else {}))
+    pg = b.new_page(viewport={'width': TAB[0], 'height': TAB[1]} if TAB else {'width': 844, 'height': 390} if MOB else {'width': 1440, 'height': 810}, is_mobile=MOB or bool(TAB), has_touch=MOB or bool(TAB), device_scale_factor=2 if MOB else 1, **({'user_agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'} if os.environ.get('UA') == 'ios' else {}))
     pg.on('pageerror', lambda e: errors.append(str(e)))
+    if os.environ.get('WATCH'): pg.add_init_script(WATCH_JS)
     pg.add_init_script("try{localStorage.setItem('phd_view','" + VIEWM + "')}catch(e){}")
     if os.environ.get('LOOK'): pg.add_init_script("try{localStorage.setItem('phd_look'," + repr(os.environ['LOOK']) + ")}catch(e){}")
     pg.on('console', lambda m: logs.append(m.type + ': ' + m.text) if m.type in ('error', 'warning') else None)
@@ -417,7 +459,8 @@ with sync_playwright() as p:
     time.sleep(1.8); shot(pg, '14_results')
     for t in ['prob', 'bdg'] + (['inh'] if pg.locator('#results [data-rt="inh"]').count() else []): pg.click(f'#results [data-rt="{t}"]'); time.sleep(0.4); shot(pg, f'14_results_{t}')
     notes['result'] = pg.evaluate("()=>({rank:window.__PD__.S.rank, score:window.__PD__.S.score, found:Object.keys(window.__PD__.S.found).length, of:PROBLEMS.length, missed:PROBLEMS.filter(p=>!(p.id in window.__PD__.S.found)).map(p=>p.id), ending:window.__PD__.S.ending&&window.__PD__.S.ending.tier, pp:[Object.values(window.__PD__.S.pp.pre).filter(x=>x.ok).length, Object.values(window.__PD__.S.pp.post).filter(x=>x.ok).length], visitLeft:window.__PD__.S.visit, calc:window.__PD__.S.calc})")
-    pg.evaluate("()=>window.__PD__.openPage('teacher')"); time.sleep(0.3); pg.fill('#pinIn', '1234'); pg.click('#mCard [data-mb="0"]'); time.sleep(0.5)
+    if os.environ.get('WATCH'): notes['clip'] = pg.evaluate("()=>window.__clip||null"); notes['touch'] = PROBED
+    pg.evaluate("()=>window.__PD__.openPage('teacher')"); time.sleep(0.3); pg.fill('#pinIn', 'localtest'); pg.click('#mCard [data-mb="0"]'); time.sleep(0.5)
     pg.click('[data-pt="tSessions"]'); time.sleep(0.4); pg.click('details.scard summary'); time.sleep(0.3); shot(pg, '16_teacher')
     pg.click('[data-pt="tDebrief"]'); time.sleep(0.4); shot(pg, '18_debrief')
     pg.click('[data-pt="tClass"]'); time.sleep(0.5); shot(pg, '19_class')

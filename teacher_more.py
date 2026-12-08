@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/*fonts.g*/**', lambda r: r.abort())
     pg.goto(f'http://localhost:8100/case-{CASE}/?lang={LANG}'); time.sleep(1.0)
     pg.evaluate("(s)=>{ localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(s)); }", sess)
-    pg.evaluate("()=>window.__PD__.openPage('teacher')"); time.sleep(0.3); pg.fill('#pinIn', '1234'); pg.click('#mCard [data-mb="0"]'); time.sleep(0.8)
+    pg.evaluate("()=>window.__PD__.openPage('teacher')"); time.sleep(0.3); pg.fill('#pinIn', 'localtest'); pg.click('#mCard [data-mb="0"]'); time.sleep(0.8)
     pg.click('[data-pt="tSessions"]'); time.sleep(0.5); pg.click('details.scard summary'); time.sleep(0.4)
     pg.evaluate("()=>{ const d=document.querySelector('details.scard .in h4:nth-of-type(2)'); if(d) d.scrollIntoView(); }"); time.sleep(0.3)
     pg.screenshot(path=f'{SP}/t22/more_{CASE}_card.png')
